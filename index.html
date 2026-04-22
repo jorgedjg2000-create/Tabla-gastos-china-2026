@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>China 2026 — Gastos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#f5f4f0;--surface:#fff;--border:#e2e0d8;--text:#1a1916;--muted:#8a8880;
+    --j:#1a5fa8;--jb:#ddeeff;--jt:#0d3d72;
+    --e:#2d7a3a;--eb:#d6f0da;--et:#1a4d24;
+    --k:#b06a00;--kb:#ffefd0;--kt:#7a4900;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px;}
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-size:16px;font-weight:600;}
+  .logo span{color:var(--muted);font-weight:400;font-size:12px;display:block;}
+  .avatars{display:flex;gap:6px;}
+  .av{width:30px;height:30px;border-radius:50%;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .av-J{background:var(--jb);color:var(--jt);}
+  .av-E{background:var(--eb);color:var(--et);}
+  .av-K{background:var(--kb);color:var(--kt);}
+  .tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:1;min-width:75px;padding:11px 6px;font-size:12px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-family:inherit;}
+  .tab.active{color:var(--text);border-bottom-color:var(--text);}
+  .panel{display:none;padding:14px 14px 0;}
+  .panel.active{display:block;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+  .field{margin-bottom:11px;}
+  .field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+  .field input,.field select{width:100%;height:42px;padding:0 11px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:15px;color:var(--text);background:var(--bg);-webkit-appearance:none;appearance:none;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .type-toggle{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:14px;}
+  .type-btn{padding:11px 8px;font-family:inherit;font-size:13px;font-weight:500;border:none;background:var(--bg);color:var(--muted);cursor:pointer;text-align:center;}
+  .type-btn.active{background:var(--text);color:#fff;}
+  .person-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .person-btn{padding:10px 6px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;text-align:center;color:var(--muted);}
+  .person-btn.sel-J{border-color:var(--j);background:var(--jb);color:var(--jt);}
+  .person-btn.sel-E{border-color:var(--e);background:var(--eb);color:var(--et);}
+  .person-btn.sel-K{border-color:var(--k);background:var(--kb);color:var(--kt);}
+  .person-btn:disabled{opacity:.3;cursor:not-allowed;}
+  .usd-hint{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;min-height:16px;margin-bottom:10px;}
+  .btn-add{width:100%;height:46px;background:var(--text);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;}
+  .btn-add:active{opacity:.85;}
+  .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+  .sum-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 8px;text-align:center;}
+  .sum-box .val{font-size:17px;font-weight:600;font-family:'DM Mono',monospace;}
+  .sum-box .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:2px;}
+  .exp-item{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-bottom:1px solid var(--border);}
+  .exp-item:last-child{border-bottom:none;}
+  .exp-body{flex:1;min-width:0;}
+  .exp-desc{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .exp-meta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+  .pill{padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500;display:inline-block;}
+  .pill-J{background:var(--jb);color:var(--jt);}
+  .pill-E{background:var(--eb);color:var(--et);}
+  .pill-K{background:var(--kb);color:var(--kt);}
+  .pill-cat{background:#f0ede6;color:#5a5750;}
+  .pill-direct{background:#f3e8ff;color:#6b21a8;font-size:10px;}
+  .exp-right{text-align:right;flex-shrink:0;}
+  .exp-amt{font-size:14px;font-weight:600;font-family:'DM Mono',monospace;}
+  .exp-usd{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;}
+  .del-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-family:inherit;}
+  .del-btn:active{background:#ffeaea;color:#a32d2d;}
+  .btn-clear{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;border:1px solid #f0a0a0;background:#ffeaea;color:#a32d2d;cursor:pointer;font-family:inherit;}
+  .bal-item{border-radius:10px;padding:13px;margin-bottom:10px;border:1px solid;}
+  .bal-J{background:var(--jb);border-color:#b5d4f4;}
+  .bal-E{background:var(--eb);border-color:#97d9a0;}
+  .bal-K{background:var(--kb);border-color:#f0c97a;}
+  .bal-header{display:flex;align-items:center;gap:10px;}
+  .bal-name{font-size:16px;font-weight:600;flex:1;}
+  .bal-J .bal-name{color:var(--jt);}.bal-E .bal-name{color:var(--et);}.bal-K .bal-name{color:var(--kt);}
+  .bal-net{font-size:16px;font-weight:600;font-family:'DM Mono',monospace;}
+  .net-pos{color:#2d7a3a;}.net-neg{color:#a32d2d;}
+  .bal-stats{display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.08);flex-wrap:wrap;}
+  .bal-stat{font-size:13px;font-family:'DM Mono',monospace;font-weight:500;}
+  .bal-stat span{display:block;font-size:10px;font-family:'DM Sans',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:1px;}
+  .settle-item{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  .settle-item:last-child{border-bottom:none;}
+  .arrow{color:var(--muted);font-size:16px;}
+  .settle-amt{margin-left:auto;font-size:14px;font-weight:600;font-family:'DM Mono',monospace;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:3px 11px;}
+  .rate-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .rate-row label{flex:1;font-size:14px;}
+  .rate-row input{width:110px;height:40px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-family:'DM Mono',monospace;font-size:14px;background:var(--bg);color:var(--text);}
+  .rate-row span{font-size:13px;color:var(--muted);}
+  .btn-save{width:100%;height:44px;border-radius:10px;background:var(--text);color:#fff;border:none;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+  .rates-msg{font-size:12px;color:#2d7a3a;margin-top:8px;min-height:16px;text-align:center;}
+  .empty{text-align:center;padding:28px 0;color:var(--muted);font-size:14px;}
+  .ok-msg{text-align:center;color:#2d7a3a;font-size:14px;font-weight:500;padding:20px 0;}
+  .section-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px;}
+  .recipient-block{display:none;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">China 2026 <span>Rastreador de gastos</span></div>
+  <div class="avatars">
+    <div class="av av-J">J</div>
+    <div class="av av-E">E</div>
+    <div class="av av-K">K</div>
+  </div>
+</header>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('add',this)">＋ Agregar</button>
+  <button class="tab" onclick="switchTab('history',this)">Historial</button>
+  <button class="tab" onclick="switchTab('balance',this)">Balance</button>
+  <button class="tab" onclick="switchTab('settle',this)">Liquidar</button>
+  <button class="tab" onclick="switchTab('rates',this)">Tasas</button>
+</div>
+<div id="tab-add" class="panel active">
+  <div class="card">
+    <div class="section-lbl">Tipo de gasto</div>
+    <div class="type-toggle">
+      <button class="type-btn active" id="btn-group" onclick="setType('group')">👥 Entre los 3</button>
+      <button class="type-btn" id="btn-direct" onclick="setType('direct')">👤 Pago directo</button>
+    </div>
+    <div class="field">
+      <label>¿Quién pagó?</label>
+      <div class="person-grid" id="payer-grid">
+        <button class="person-btn sel-J" onclick="selectPayer('Jorge')">Jorge</button>
+        <button class="person-btn" onclick="selectPayer('Euryck')">Euryck</button>
+        <button class="person-btn" onclick="selectPayer('Keyner')">Keyner</button>
+      </div>
+    </div>
+    <div id="recipient-block" class="recipient-block">
+      <div class="field">
+        <label>¿A quién le pagó?</label>
+        <div class="person-grid" id="recipient-grid">
+          <button class="person-btn" onclick="selectRecipient('Jorge')">Jorge</button>
+          <button class="person-btn" onclick="selectRecipient('Euryck')">Euryck</button>
+          <button class="person-btn" onclick="selectRecipient('Keyner')">Keyner</button>
+        </div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Descripción</label>
+        <input id="inp-desc" type="text" placeholder="Ej: Cena">
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="inp-cat">
+          <option>🍜 Alimentación</option>
+          <option>🚇 Transporte</option>
+          <option>🏨 Alojamiento</option>
+          <option>🛍 Compras</option>
+          <option>🏭 Feria Canton</option>
+          <option>🎭 Entretenimiento</option>
+          <option>💊 Salud</option>
+          <option>📱 Comunicaciones</option>
+          <option>📦 Otros</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Monto</label>
+        <input id="inp-amount" type="number" inputmode="decimal" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>Moneda</label>
+        <select id="inp-cur">
+          <option>USD</option>
+          <option>CNY</option>
+          <option>EUR</option>
+        </select>
+      </div>
+    </div>
+    <div class="usd-hint" id="usd-hint"></div>
+    <button class="btn-add" onclick="addExpense()">Agregar gasto</button>
+  </div>
+  <div id="add-summary"></div>
+</div>
+<div id="tab-history" class="panel">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+    <button class="btn-clear" onclick="clearAll()">Borrar todo</button>
+  </div>
+  <div class="card" id="history-list"><div class="empty">Sin gastos aún</div></div>
+</div>
+<div id="tab-balance" class="panel">
+  <div id="balance-cards"><div class="card"><div class="empty">Sin gastos aún</div></div></div>
+</div>
+<div id="tab-settle" class="panel">
+  <div class="card" id="settle-list"><div class="empty">Sin gastos aún</div></div>
+</div>
+<div id="tab-rates" class="panel">
+  <div class="card">
+    <div class="section-lbl" style="margin-bottom:14px">Tasas de cambio a USD</div>
+    <div class="rate-row">
+      <label>1 CNY (Yuan) =</label>
+      <input id="rate-cny" type="number" step="0.0001">
+      <span>USD</span>
+    </div>
+    <div class="rate-row">
+      <label>1 EUR =</label>
+      <input id="rate-eur" type="number" step="0.0001">
+      <span>USD</span>
+    </div>
+    <button class="btn-save" onclick="saveRates()">Guardar tasas</button>
+    <div class="rates-msg" id="rates-msg"></div>
+  </div>
+</div>
+<script>
+var TRAVELERS=['Jorge','Euryck','Keyner'];
+var rates={CNY:0.1381,EUR:1.0850};
+var expenses=[];
+var currentType='group';
+var currentPayer='Jorge';
+var currentRecipient=null;
+function load(){
+  try{var r=localStorage.getItem('ch26_rates');if(r)rates=JSON.parse(r);}catch(e){}
+  try{var ex=localStorage.getItem('ch26_exp3');if(ex)expenses=JSON.parse(ex);}catch(e){}
+  document.getElementById('rate-cny').value=rates.CNY;
+  document.getElementById('rate-eur').value=rates.EUR;
+  renderAll();
+}
+function save(){try{localStorage.setItem('ch26_exp3',JSON.stringify(expenses));}catch(e){}}
+function toUSD(a,c){if(c==='CNY')return a*rates.CNY;if(c==='EUR')return a*rates.EUR;return a;}
+function f$(v){return '$'+parseFloat(v).toFixed(2);}
+function setType(t){
+  currentType=t;
+  document.getElementById('btn-group').classList.toggle('active',t==='group');
+  document.getElementById('btn-direct').classList.toggle('active',t==='direct');
+  document.getElementById('recipient-block').style.display=t==='direct'?'block':'none';
+  if(t==='direct'&&currentRecipient===currentPayer)currentRecipient=null;
+  refreshRecipientGrid();
+}
+function selectPayer(name){
+  currentPayer=name;
+  document.querySelectorAll('#payer-grid .person-btn').forEach(function(b){
+    b.className='person-btn'+(b.textContent.trim()===name?' sel-'+name[0]:'');
+  });
+  if(currentType==='direct'){
+    if(currentRecipient===name)currentRecipient=null;
+    refreshRecipientGrid();
+  }
+}
+function selectRecipient(name){
+  if(name===currentPayer)return;
+  currentRecipient=name;
+  refreshRecipientGrid();
+}
+function refreshRecipientGrid(){
+  document.querySelectorAll('#recipient-grid .person-btn').forEach(function(b){
+    var n=b.textContent.trim();
+    b.disabled=(n===currentPayer);
+    b.className='person-btn'+(n===currentRecipient&&n!==currentPayer?' sel-'+n[0]:'');
+  });
+}
+document.getElementById('inp-amount').addEventListener('input',updateHint);
+document.getElementById('inp-cur').addEventListener('change',updateHint);
+function updateHint(){
+  var a=parseFloat(document.getElementById('inp-amount').value)||0;
+  var c=document.getElementById('inp-cur').value;
+  document.getElementById('usd-hint').textContent=(c!=='USD'&&a>0)?'= '+f$(toUSD(a,c))+' USD':'';
+}
+function switchTab(id,btn){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+function addExpense(){
+  var desc=document.getElementById('inp-desc').value.trim();
+  var cat=document.getElementById('inp-cat').value;
+  var amount=parseFloat(document.getElementById('inp-amount').value);
+  var cur=document.getElementById('inp-cur').value;
+  if(!desc){alert('Escribe una descripción');return;}
+  if(!amount||amount<=0){alert('Ingresa un monto válido');return;}
+  if(currentType==='direct'&&!currentRecipient){alert('Selecciona a quién le pagó');return;}
+  var usd=toUSD(amount,cur);
+  expenses.push({id:Date.now(),desc:desc,cat:cat,payer:currentPayer,amount:amount,cur:cur,usd:usd,
+    type:currentType,recipient:currentType==='direct'?currentRecipient:null,
+    date:new Date().toLocaleDateString('es-VE')});
+  save();
+  document.getElementById('inp-desc').value='';
+  document.getElementById('inp-amount').value='';
+  document.getElementById('usd-hint').textContent='';
+  renderAll();
+}
+function deleteExpense(id){
+  expenses=expenses.filter(function(e){return e.id!==id;});
+  save();renderAll();
+}
+function clearAll(){
+  if(!confirm('¿Borrar todos los gastos?'))return;
+  expenses=[];save();renderAll();
+}
+function computeNet(){
+  var net={Jorge:0,Euryck:0,Keyner:0};
+  expenses.forEach(function(e){
+    if(e.type==='direct'){net[e.payer]+=e.usd;net[e.recipient]-=e.usd;}
+    else{var share=e.usd/3;TRAVELERS.forEach(function(t){net[t]+=(t===e.payer?e.usd:0)-share;});}
+  });
+  return net;
+}
+function computeSettlements(net){
+  var debtors=[],creditors=[];
+  TRAVELERS.forEach(function(t){
+    if(net[t]<-0.005)debtors.push({name:t,amount:-net[t]});
+    else if(net[t]>0.005)creditors.push({name:t,amount:net[t]});
+  });
+  var txs=[],i=0,j=0;
+  while(i<debtors.length&&j<creditors.length){
+    var d=debtors[i],c=creditors[j],amt=Math.min(d.amount,c.amount);
+    if(amt>0.005)txs.push({from:d.name,to:c.name,amount:amt});
+    d.amount-=amt;c.amount-=amt;
+    if(d.amount<0.005)i++;if(c.amount<0.005)j++;
+  }
+  return txs;
+}
+function renderAll(){renderSummary();renderHistory();renderBalance();renderSettle();}
+function renderSummary(){
+  var el=document.getElementById('add-summary');
+  if(!expenses.length){el.innerHTML='';return;}
+  var total=0,grupal=0;
+  expenses.forEach(function(e){total+=e.usd;if(e.type==='group')grupal+=e.usd;});
+  el.innerHTML='<div class="summary-grid">'
+    +'<div class="sum-box"><div class="val">'+f$(total)+'</div><div class="lbl">Total</div></div>'
+    +'<div class="sum-box"><div class="val">'+f$(grupal/3)+'</div><div class="lbl">C/u grupal</div></div>'
+    +'<div class="sum-box"><div class="val">'+expenses.length+'</div><div class="lbl">Gastos</div></div>'
+    +'</div>';
+}
+function renderHistory(){
+  var el=document.getElementById('history-list');
+  if(!expenses.length){el.innerHTML='<div class="empty">Sin gastos aún</div>';return;}
+  var html='';
+  [].concat(expenses).reverse().forEach(function(e){
+    var isDirect=e.type==='direct';
+    var tag=isDirect
+      ?'<span class="pill pill-direct">'+e.payer+' → '+e.recipient+'</span>'
+      :'<span class="pill pill-'+e.payer[0]+'">'+e.payer+'</span><span style="font-size:10px;color:var(--muted)"> ÷3</span>';
+    html+='<div class="exp-item">'
+      +'<div class="av av-'+e.payer[0]+'">'+e.payer[0]+'</div>'
+      +'<div class="exp-body">'
+        +'<div class="exp-desc">'+e.desc+'</div>'
+        +'<div class="exp-meta">'+tag+' <span class="pill pill-cat">'+e.cat+'</span> <span>'+e.date+'</span></div>'
+      +'</div>'
+      +'<div class="exp-right">'
+        +'<div class="exp-amt">'+e.amount.toFixed(2)+' '+e.cur+'</div>'
+        +(e.cur!=='USD'?'<div class="exp-usd">'+f$(e.usd)+'</div>':'')
+      +'</div>'
+      +'<button class="del-btn" onclick="deleteExpense('+e.id+')">×</button>'
+    +'</div>';
+  });
+  el.innerHTML=html;
+}
+function renderBalance(){
+  var el=document.getElementById('balance-cards');
+  if(!expenses.length){el.innerHTML='<div class="card"><div class="empty">Sin gastos aún</div></div>';return;}
+  var net=computeNet();var html='';
+  TRAVELERS.forEach(function(t){
+    var n=net[t];
+    var estado=n>0.005?'Le deben':n<-0.005?'Debe':'Equilibrado';
+    var estadoColor=n>0.005?'#2d7a3a':n<-0.005?'#a32d2d':'var(--muted)';
+    html+='<div class="bal-item bal-'+t[0]+'">'
+      +'<div class="bal-header">'
+        +'<div class="av av-'+t[0]+'">'+t[0]+'</div>'
+        +'<div class="bal-name">'+t+'</div>'
+        +'<div class="bal-net '+(n>=0?'net-pos':'net-neg')+'">'+(n>=0?'+':'')+f$(n)+'</div>'
+      +'</div>'
+      +'<div class="bal-stats">'
+        +'<div class="bal-stat" style="color:'+estadoColor+'">'+estado+'<span>Estado</span></div>'
+        +'<div class="bal-stat">'+f$(Math.abs(n))+'<span>Diferencia</span></div>'
+      +'</div>'
+    +'</div>';
+  });
+  el.innerHTML=html;
+}
+function renderSettle(){
+  var el=document.getElementById('settle-list');
+  if(!expenses.length){el.innerHTML='<div class="empty">Sin gastos aún</div>';return;}
+  var net=computeNet();
+  var txs=computeSettlements(net);
+  if(!txs.length){el.innerHTML='<div class="ok-msg">✓ Todos están al día</div>';return;}
+  var html='<div class="section-lbl" style="margin-bottom:10px">Movimientos mínimos para liquidar</div>';
+  txs.forEach(function(tx){
+    html+='<div class="settle-item">'
+      +'<div class="av av-'+tx.from[0]+'">'+tx.from[0]+'</div>'
+      +'<span class="pill pill-'+tx.from[0]+'">'+tx.from+'</span>'
+      +'<span class="arrow">→</span>'
+      +'<span class="pill pill-'+tx.to[0]+'">'+tx.to+'</span>'
+      +'<div class="av av-'+tx.to[0]+'">'+tx.to[0]+'</div>'
+      +'<span class="settle-amt">'+f$(tx.amount)+'</span>'
+    +'</div>';
+  });
+  el.innerHTML=html;
+}
+function saveRates(){
+  var cn=parseFloat(document.getElementById('rate-cny').value);
+  var eu=parseFloat(document.getElementById('rate-eur').value);
+  if(cn>0)rates.CNY=cn;if(eu>0)rates.EUR=eu;
+  try{localStorage.setItem('ch26_rates',JSON.stringify(rates));}catch(e){}
+  expenses.forEach(function(e){e.usd=toUSD(e.amount,e.cur);});
+  save();
+  document.getElementById('rates-msg').textContent='✓ Tasas guardadas y gastos recalculados.';
+  setTimeout(function(){document.getElementById('rates-msg').textContent='';},2500);
+  renderAll();
+}
+load();
+</script>
+</body>
+</html>
